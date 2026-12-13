@@ -5,6 +5,7 @@ import "./index.css"
 import App from "./App.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { Toaster } from "@/components/ui/sonner"
+import { ErrorBoundary } from "@/components/layout/ErrorBoundary"
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -16,9 +17,11 @@ if ("serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider defaultTheme="light">
-      <App />
-      <Toaster />
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider defaultTheme="light">
+        <App />
+        <Toaster />
+      </ThemeProvider>
+    </ErrorBoundary>
   </StrictMode>
 )
