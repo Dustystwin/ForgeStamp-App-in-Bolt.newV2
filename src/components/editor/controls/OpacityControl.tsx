@@ -1,9 +1,7 @@
-import { useCallback } from "react"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { OPACITY_MIN, OPACITY_MAX } from "@/lib/editor-types"
-import { useBlockNumberWheel } from "@/hooks/use-block-number-wheel"
+import { NumericEntry } from "@/components/editor/controls/NumericEntry"
 
 interface OpacityControlProps {
   value: number
@@ -11,23 +9,6 @@ interface OpacityControlProps {
 }
 
 export function OpacityControl({ value, onChange }: OpacityControlProps) {
-  const numberRef = useBlockNumberWheel()
-  const clamp = useCallback((v: number) => {
-    return Math.min(OPACITY_MAX, Math.max(OPACITY_MIN, Math.round(v)))
-  }, [])
-
-  const handleInputBlur = useCallback(
-    (e: React.FocusEvent<HTMLInputElement>) => {
-      const parsed = parseInt(e.target.value, 10)
-      if (isNaN(parsed)) {
-        onChange(OPACITY_MAX)
-      } else {
-        onChange(clamp(parsed))
-      }
-    },
-    [onChange, clamp]
-  )
-
   return (
     <div className="space-y-1.5">
       <Label htmlFor="opacity" className="text-xs font-medium">
@@ -36,7 +17,7 @@ export function OpacityControl({ value, onChange }: OpacityControlProps) {
       <div className="flex items-center gap-3">
         <Slider
           value={[value]}
-          onValueChange={([v]) => onChange(v)}
+          onValueChange={([next]) => onChange(next)}
           min={OPACITY_MIN}
           max={OPACITY_MAX}
           step={1}
@@ -45,21 +26,15 @@ export function OpacityControl({ value, onChange }: OpacityControlProps) {
           aria-label="Opacity slider"
         />
         <div className="flex items-center gap-0.5">
-          <Input
-            ref={numberRef}
+          <NumericEntry
             id="opacity"
-            type="number"
-            inputMode="numeric"
+            value={value}
             min={OPACITY_MIN}
             max={OPACITY_MAX}
-            value={value}
-            onChange={(e) => {
-              const parsed = parseInt(e.target.value, 10)
-              if (!isNaN(parsed)) onChange(clamp(parsed))
-            }}
-            onBlur={handleInputBlur}
+            onChange={onChange}
+            emptyValue={OPACITY_MAX}
+            ariaLabel="Opacity percentage"
             className="h-8 w-14 text-center text-xs"
-            aria-label="Opacity percentage"
           />
           <span className="text-xs text-muted-foreground">%</span>
         </div>
