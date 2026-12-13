@@ -10,13 +10,14 @@ import { LegalPage, type LegalPageId } from "@/components/legal/LegalPage"
 import { EditorPage } from "@/components/editor/EditorPage"
 import { TrackPageView } from "@/components/tracking/TrackPageView"
 import { MyImagesPage } from "@/components/my-images/MyImagesPage"
+import { AccountPage } from "@/components/account/AccountPage"
 import { AdminPage } from "@/components/admin/AdminPage"
 import { AuthModal } from "@/components/auth/AuthModal"
 import { SetNewPasswordModal } from "@/components/auth/SetNewPasswordModal"
 import { AuthProvider, useAuth } from "@/context/AuthContext"
 import type { EditorState } from "@/lib/editor-types"
 
-export type View = "landing" | "editor" | "my-images" | "admin" | "legal"
+export type View = "landing" | "editor" | "my-images" | "account" | "admin" | "legal"
 
 export interface EditorInitialData {
   image: File
@@ -110,6 +111,9 @@ function AppInner() {
     }
     if (view === "my-images") {
       return <MyImagesPage />
+    }
+    if (view === "account") {
+      return <AccountPage />
     }
     if (view === "admin") {
       return <AdminPage />
