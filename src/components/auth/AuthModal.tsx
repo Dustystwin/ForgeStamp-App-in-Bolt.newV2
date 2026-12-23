@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Eye, EyeOff, Loader as Loader2, Mail, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,8 +14,22 @@ import { toast } from "sonner"
 import { useAuth } from "@/context/AuthContext"
 import { checkPasswordBreach } from "@/lib/password-check"
 import { accountCreatedMessage } from "@/lib/save-messages"
+import {
+  HCaptchaWidget,
+  hcaptchaEnabled,
+  isHCaptchaEvent,
+  type HCaptchaWidgetHandle,
+} from "@/components/auth/HCaptchaWidget"
 
 type Mode = "sign-in" | "sign-up" | "reset-password"
+
+/** Supabase says "captcha protection: request disallowed (...)" when the check fails. */
+function friendlyCaptchaError(message: string): string {
+  if (/captcha/i.test(message)) {
+    return "The security check didn't go through. Please tick the \"I'm human\" box again and retry."
+  }
+  return message
+}
 
 interface AuthModalProps {
   open: boolean
@@ -31,6 +45,15 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const captchaRef = useRef<HCaptchaWidgetHandle>(null)
+
+  // A used or old hCaptcha check can't be sent again, so clear it after a failed
+  // try, when switching forms, and whenever the dialog opens or closes.
+  const resetCaptcha = useCallback(() => {
+    captchaRef.current?.reset()
+    setCaptchaToken(null)
+  }, [])
 
   // The dialog stays mounted, so the requested mode has to be applied each time it opens.
   useEffect(() => {
@@ -39,6 +62,7 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
     setEmail("")
     setPassword("")
     setShowPassword(false)
+    setCaptchaToken(null)
   }, [open, defaultMode])
 
   const switchMode = (m: Mode) => {
@@ -46,6 +70,7 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
     setEmail("")
     setPassword("")
     setShowPassword(false)
+    resetCaptcha()
   }
 
   const handleClose = () => {
@@ -56,13 +81,19 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email.trim()) return
+    if (hcaptchaEnabled && !captchaToken) {
+      toast.error("Please complete the security check (the \"I'm human\" box) before continuing.")
+      return
+    }
+    const token = hcaptchaEnabled ? captchaToken ?? undefined : undefined
     setLoading(true)
 
     try {
       if (mode === "reset-password") {
-        const { error } = await resetPassword(email.trim())
+        const { error } = await resetPassword(email.trim(), token)
         if (error) {
-          toast.error(error)
+          toast.error(friendlyCaptchaError(error))
+          resetCaptcha()
         } else {
           toast.success("Password reset email sent. Check your inbox.")
           handleClose()
@@ -71,9 +102,10 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
       }
 
       if (mode === "sign-in") {
-        const { error } = await signIn(email.trim(), password)
+        const { error } = await signIn(email.trim(), password, token)
         if (error) {
-          toast.error(error)
+          toast.error(friendlyCaptchaError(error))
+          resetCaptcha()
         } else {
           toast.success("Signed in successfully.")
           handleClose()
@@ -94,9 +126,10 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
           )
           return
         }
-        const { error, signedIn } = await signUp(email.trim(), password)
+        const { error, signedIn } = await signUp(email.trim(), password, token)
         if (error) {
-          toast.error(error)
+          toast.error(friendlyCaptchaError(error))
+          resetCaptcha()
         } else if (signedIn) {
           toast.success(accountCreatedMessage(true))
           handleClose()
@@ -121,7 +154,16 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose() }}>
-      <DialogContent className="w-full max-w-sm">
+      <DialogContent
+        className="w-full max-w-sm"
+        onInteractOutside={(e) => {
+          // Using the hCaptcha puzzle shouldn't close the dialog.
+          if (isHCaptchaEvent(e)) e.preventDefault()
+        }}
+        onFocusOutside={(e) => {
+          if (isHCaptchaEvent(e)) e.preventDefault()
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -170,6 +212,10 @@ export function AuthModal({ open, defaultMode = "sign-in", onClose, onSuccess }:
                 </button>
               </div>
             </div>
+          )}
+
+          {hcaptchaEnabled && open && (
+            <HCaptchaWidget ref={captchaRef} onTokenChange={setCaptchaToken} />
           )}
 
           {mode === "sign-in" && (
