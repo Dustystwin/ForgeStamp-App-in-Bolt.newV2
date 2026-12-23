@@ -59,6 +59,14 @@ function forPlan(settings: PresetSettings, plan: PlanId): { settings: PresetSett
     next.watermarkMode = "text"
     notes.push("Signature watermarks stay off on Free.")
   }
+  if (next.watermarkMode === "sticker") {
+    next.watermarkMode = "text"
+    notes.push("Stickers stay off on Free.")
+  }
+  if (next.gradientOn) {
+    next.gradientOn = false
+    notes.push("Gradient text stays off on Free.")
+  }
   if (next.shadowEnabled) {
     next.shadowEnabled = false
     notes.push("Drop shadow stays off on Free.")
