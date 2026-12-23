@@ -2,6 +2,7 @@ import { ArrowLeft, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigation } from "@/App"
 import { SUPPORT_EMAIL, supportMailto } from "@/lib/contact"
+import { analyticsPrivacyNote } from "@/lib/analytics"
 
 /** A block inside a section: a paragraph, or a short bulleted list. */
 type Block = string | { list: readonly string[] }
@@ -74,7 +75,7 @@ export const LEGAL_PAGES = {
         heading: "Cookies and similar storage",
         blocks: [
           "ForgeStamp keeps small bits of information in your browser so the app works: whether you are signed in, which page you were on, and a few of your editor choices. When someone opens a Forge tracking page, a random code is saved in their browser so one person is not counted many times in a row. We do not use advertising cookies.",
-          "At the moment ForgeStamp does not use website analytics. If that ever changes, we will say so here first.",
+          analyticsPrivacyNote(),
         ],
       },
       {
