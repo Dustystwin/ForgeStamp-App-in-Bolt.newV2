@@ -82,7 +82,8 @@ export const LEGAL_PAGES = {
         blocks: [
           { list: [
             "Delete a saved image any time from My Images.",
-            "Ask us to delete your account and everything saved in it, or to send you a copy of your information, by emailing infosupport@savvyluxeliving.com.",
+            "Download a copy of your information and your saved images, or delete your whole account and everything saved in it, from My Account in the account menu.",
+            "Prefer to ask us? Email infosupport@savvyluxeliving.com and we will do it for you.",
           ] },
           "We answer privacy requests within 30 days. We may ask you to write from the email on your account so we know it is really you.",
         ],
@@ -158,7 +159,7 @@ export const LEGAL_PAGES = {
       {
         heading: "Ending your account",
         blocks: [
-          "You can stop using ForgeStamp at any time. To close your account and remove what is saved in it, see the Privacy Policy or email infosupport@savvyluxeliving.com.",
+          "You can stop using ForgeStamp at any time. You can delete your account and everything saved in it yourself from My Account in the account menu, or email infosupport@savvyluxeliving.com.",
         ],
       },
       {
@@ -233,7 +234,7 @@ export const LEGAL_PAGES = {
             "Make a free account with your email. We send a confirmation link; if you do not see it, check your spam folder.",
             "Forgot your password? Use Forgot password on the sign-in window and we will email you a link.",
             "Saved images appear in My Images, where you can download, edit again, or delete them. Each account can store up to 500 MB.",
-            "Want your information or your account removed? See the Privacy Policy, or contact us.",
+            "Want a copy of your information, or your account removed? Open My Account in the account menu to download your things or delete your account. You can also contact us.",
           ] },
         ],
       },

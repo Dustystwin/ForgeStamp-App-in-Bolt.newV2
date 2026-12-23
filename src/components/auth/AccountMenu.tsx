@@ -1,4 +1,4 @@
-import { LogOut, Images, ShieldCheck, ChevronDown } from "lucide-react"
+import { LogOut, Images, ShieldCheck, ChevronDown, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -40,6 +40,13 @@ export function AccountMenu() {
         >
           <Images className="size-4" />
           My Images
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="gap-2 cursor-pointer"
+          onClick={() => navigateTo("account")}
+        >
+          <UserRound className="size-4" />
+          My Account
         </DropdownMenuItem>
         {profile.is_admin && (
           <DropdownMenuItem
