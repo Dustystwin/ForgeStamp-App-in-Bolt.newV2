@@ -21,10 +21,10 @@ interface AuthContextType {
   session: Session | null
   profile: Profile | null
   loading: boolean
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
-  signUp: (email: string, password: string) => Promise<{ error: string | null; signedIn: boolean }>
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<{ error: string | null }>
+  signUp: (email: string, password: string, captchaToken?: string) => Promise<{ error: string | null; signedIn: boolean }>
   signOut: () => Promise<void>
-  resetPassword: (email: string) => Promise<{ error: string | null }>
+  resetPassword: (email: string, captchaToken?: string) => Promise<{ error: string | null }>
   updatePassword: (password: string) => Promise<{ error: string | null }>
   passwordRecovery: boolean
   dismissPasswordRecovery: () => Promise<void>
@@ -129,9 +129,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [applyProfile])
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string, captchaToken?: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      })
       if (error) return { error: extractMessage(error) }
       return { error: null }
     } catch (e) {
@@ -139,9 +143,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const signUp = useCallback(async (email: string, password: string) => {
+  const signUp = useCallback(async (email: string, password: string, captchaToken?: string) => {
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password })
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      })
       if (error) return { error: extractMessage(error), signedIn: false }
       // Email confirmation leaves session empty. A session means they are signed in.
       return { error: null, signedIn: data.session != null }
@@ -161,10 +169,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null)
   }, [])
 
-  const resetPassword = useCallback(async (email: string) => {
+  const resetPassword = useCallback(async (email: string, captchaToken?: string) => {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: passwordResetRedirectTo(),
+        ...(captchaToken ? { captchaToken } : {}),
       })
       if (error) return { error: extractMessage(error) }
       return { error: null }
