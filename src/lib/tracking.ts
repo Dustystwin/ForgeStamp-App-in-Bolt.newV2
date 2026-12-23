@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { publicSiteUrl } from "@/lib/site"
 
 export interface TrackSocials {
   instagram: string
@@ -32,8 +33,7 @@ export const EMPTY_SOCIALS: TrackSocials = {
 const VISITOR = "fs-track-visitor"
 
 export function trackingUrl(slug: string): string {
-  const origin = typeof window === "undefined" ? "https://forgestamp.app" : window.location.origin
-  return `${origin}/?track=${slug}`
+  return `${publicSiteUrl()}/?track=${slug}`
 }
 
 export function tidySlug(value: string): string {
